@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1877f2">
+<title>barta.u</title>
+<style>
+:root{--b:#1877f2;--bg:#f0f2f5;--card:#fff;--ink:#1c1e21;--mut:#65676b;--line:#dadde1}
+@media(prefers-color-scheme:dark){:root{--bg:#18191a;--card:#242526;--ink:#e4e6eb;--mut:#b0b3b8;--line:#3e4042}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Bengali",Arial,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0}
+[hidden]{display:none!important}
+input,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:var(--b)}
+.btn{background:var(--b);color:#fff;border-radius:8px;padding:11px 16px;font-weight:700}
+.btn.soft{background:var(--bg);color:var(--ink)}
+.btn:disabled{opacity:.55}
+.logo{color:var(--b);font-weight:900;font-size:30px;letter-spacing:-1px;margin:0}
+.card{background:var(--card);border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+.err{color:#d93025;font-size:13px;min-height:18px;overflow-wrap:anywhere}
+/* auth */
+#auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+#auth .card{width:100%;max-width:400px;display:flex;flex-direction:column;gap:10px}
+#auth p.tag{margin:0;color:var(--mut)}
+.link{color:var(--b);font-weight:700;cursor:pointer;font-size:14px}
+/* top bar */
+header{position:sticky;top:0;z-index:5;background:var(--card);display:flex;align-items:center;gap:10px;padding:8px 14px;box-shadow:0 1px 3px #0003}
+header .logo{font-size:26px;flex:1}
+.av{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:var(--b);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+header span{font-weight:600;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{max-width:600px;margin:14px auto;padding:0 10px}
+/* composer */
+.comp{display:flex;gap:10px}
+.comp textarea{resize:none;border-radius:20px;height:46px}
+.cbar{display:flex;gap:8px;margin-top:10px;align-items:center}
+.cbar .btn{flex:1}
+#prev{max-width:100%;max-height:220px;border-radius:8px;margin-top:10px}
+/* posts */
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ph b{display:block}.ph small{color:var(--mut)}
+.ph .x{margin-left:auto;background:none;color:var(--mut);font-size:18px;padding:4px 8px}
+.tx{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;margin:6px 0}
+.pi{width:calc(100% + 28px);margin:8px -14px 0;display:block;max-height:560px;object-fit:cover}
+.cnt{color:var(--mut);font-size:13px;padding:8px 0;border-bottom:1px solid var(--line)}
+.act{display:flex;border-bottom:1px solid var(--line)}
+.act button{flex:1;background:none;color:var(--mut);padding:9px;font-weight:600;border-radius:6px}
+.act button.on{color:var(--b)}
+.cm{display:flex;gap:8px;margin-top:8px}
+.cm div{background:var(--bg);border-radius:16px;padding:6px 12px;font-size:14px;overflow-wrap:anywhere}
+.cm b{display:block;font-size:13px}
+.cin{display:flex;gap:8px;margin-top:10px}
+.cin input{border-radius:20px;padding:9px 14px}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+</style>
+</head>
+<body>
+
+<div id="auth" hidden>
+  <h1 class="logo" style="font-size:46px">barta.u</h1>
+  <p class="tag">বন্ধুদের সাথে যুক্ত থাকুন, নিজের কথা শেয়ার করুন।</p>
+  <div class="card">
+    <input id="aName" placeholder="আপনার নাম" autocomplete="name" hidden>
+    <input id="aMail" type="email" placeholder="ইমেইল" autocomplete="email">
+    <input id="aPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
+    <button class="btn" id="aBtn">লগইন</button>
+    <div class="err" id="aErr"></div>
+    <span class="link" id="aSw">নতুন অ্যাকাউন্ট খুলুন</span>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1 class="logo">barta.u</h1>
+    <div class="av" id="me">U</div><span id="meName"></span>
+    <button class="btn soft" id="out">লগআউট</button>
+  </header>
+  <main>
+    <div class="card">
+      <div class="comp"><div class="av" id="me2">U</div><textarea id="pText" placeholder="আপনার মনে কী চলছে?" maxlength="2000"></textarea></div>
+      <img id="prev" alt="" hidden>
+      <div class="cbar">
+        <button class="btn soft" id="pPhoto">🖼 ছবি</button>
+        <button class="btn" id="pGo">পোস্ট করুন</button>
+      </div>
+      <input type="file" id="pFile" accept="image/*" hidden>
+      <div class="err" id="pErr"></div>
+    </div>
+    <div id="feed"><div class="empty">লোড হচ্ছে...</div></div>
+  </main>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getFirestore,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,limit,serverTimestamp,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+/* ===== আপনার Firebase প্রজেক্টের কনফিগ এখানে বসান ===== */
+const firebaseConfig={
+ apiKey:"YOUR_API_KEY",
+ authDomain:"YOUR_PROJECT.firebaseapp.com",
+ projectId:"YOUR_PROJECT_ID",
+ appId:"YOUR_APP_ID"
+};
+/* ছবি আপলোডের জন্য Cloudinary */
+const CLOUD_NAME="hvzwbexq", UPLOAD_PRESET="cominy_uploads";
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let me=null,unF=null,reg=false,file=null;
+
+const ERR={
+ "auth/email-already-in-use":"এই ইমেইল আগে থেকেই আছে।",
+ "auth/invalid-email":"সঠিক ইমেইল লিখুন।",
+ "auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।",
+ "auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড সঠিক নয়।",
+ "auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।",
+ "permission-denied":"Firestore Rules পরীক্ষা করুন।"
+};
+const fe=e=>ERR[e.code]||e.message||"সমস্যা হয়েছে।";
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const init=n=>(n||"U").trim().charAt(0).toUpperCase();
+
+/* auth */
+$("aSw").onclick=()=>{
+ reg=!reg;
+ $("aName").hidden=!reg;
+ $("aBtn").textContent=reg?"অ্যাকাউন্ট খুলুন":"লগইন";
+ $("aSw").textContent=reg?"আগে থেকেই অ্যাকাউন্ট আছে? লগইন":"নতুন অ্যাকাউন্ট খুলুন";
+ $("aErr").textContent="";
+};
+$("aBtn").onclick=async()=>{
+ const m=$("aMail").value.trim(),p=$("aPass").value,n=$("aName").value.trim();
+ if(!m||!p||(reg&&!n)){$("aErr").textContent="সব তথ্য পূরণ করুন।";return}
+ $("aBtn").disabled=true;$("aErr").textContent="";
+ try{
+  if(reg){
+   const c=await createUserWithEmailAndPassword(auth,m,p);
+   await updateProfile(c.user,{displayName:n});
+   $("meName").textContent=n;$("me").textContent=$("me2").textContent=init(n);
+  }else await signInWithEmailAndPassword(auth,m,p);
+ }catch(e){$("aErr").textContent=fe(e)}
+ $("aBtn").disabled=false;
+};
+$("out").onclick=()=>signOut(auth);
+
+/* upload */
+async function cloud(f){
+ const fd=new FormData();fd.append("file",f);fd.append("upload_preset",UPLOAD_PRESET);
+ const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,{method:"POST",body:fd});
+ const j=await r.json();
+ if(!r.ok)throw new Error(j.error?.message||"আপলোড ব্যর্থ");
+ return j.secure_url;
+}
+
+/* composer */
+$("pPhoto").onclick=()=>$("pFile").click();
+$("pFile").onchange=e=>{
+ file=e.target.files[0]||null;
+ $("prev").hidden=!file;
+ if(file)$("prev").src=URL.createObjectURL(file);
+};
+$("pGo").onclick=async()=>{
+ const text=$("pText").value.trim();
+ if(!text&&!file){$("pErr").textContent="কিছু লিখুন বা ছবি দিন।";return}
+ $("pGo").disabled=true;$("pErr").textContent="পোস্ট হচ্ছে...";
+ try{
+  const url=file?await cloud(file):"";
+  await addDoc(collection(db,"posts"),{
+   uid:me.uid,name:me.displayName||"User",text,url,
+   likes:[],comments:[],createdAt:serverTimestamp()
+  });
+  $("pText").value="";file=null;$("pFile").value="";$("prev").hidden=true;$("pErr").textContent="";
+ }catch(e){$("pErr").textContent=fe(e)}
+ $("pGo").disabled=false;
+};
+
+/* feed */
+function post(id,p){
+ const ref=doc(db,"posts",id);
+ const likes=p.likes||[],cms=p.comments||[],liked=likes.includes(me.uid);
+ const el=h("div","card");
+
+ const ph=h("div","ph");
+ ph.append(h("div","av",init(p.name)));
+ const w=h("div");
+ w.append(h("b","",p.name||"User"),h("small","",p.createdAt?.toDate?p.createdAt.toDate().toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"এইমাত্র"));
+ ph.append(w);
+ if(p.uid===me.uid){
+  const x=h("button","x","🗑");
+  x.setAttribute("aria-label","ডিলিট");
+  x.onclick=()=>{if(confirm("এই পোস্টটি ডিলিট করবেন?"))deleteDoc(ref).catch(e=>alert(fe(e)))};
+  ph.append(x);
+ }
+ el.append(ph);
+ if(p.text)el.append(h("div","tx",p.text));
+ if(p.url){const i=h("img","pi");i.src=p.url;i.loading="lazy";i.alt="";el.append(i)}
+
+ el.append(h("div","cnt",`👍 ${likes.length}  ·  💬 ${cms.length}`));
+
+ const act=h("div","act");
+ const lb=h("button",liked?"on":"",liked?"👍 লাইক করা হয়েছে":"👍 লাইক");
+ lb.onclick=()=>updateDoc(ref,{likes:liked?arrayRemove(me.uid):arrayUnion(me.uid)}).catch(e=>alert(fe(e)));
+ act.append(lb);
+ el.append(act);
+
+ cms.forEach(c=>{
+  const r=h("div","cm");
+  r.append(h("div","av",init(c.name)));
+  const b=h("div");b.append(h("b","",c.name||"User"),document.createTextNode(c.text));
+  r.append(b);el.append(r);
+ });
+
+ const ci=h("div","cin");
+ const inp=h("input");inp.placeholder="মন্তব্য লিখুন...";inp.maxLength=500;
+ const send=h("button","btn","পাঠান");
+ const go=()=>{
+  const t=inp.value.trim();if(!t)return;
+  inp.value="";
+  updateDoc(ref,{comments:arrayUnion({uid:me.uid,name:me.displayName||"User",text:t,t:Date.now()})}).catch(e=>alert(fe(e)));
+ };
+ send.onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
+ ci.append(inp,send);el.append(ci);
+ return el;
+}
+
+function listen(){
+ unF=onSnapshot(query(collection(db,"posts"),orderBy("createdAt","desc"),limit(50)),snap=>{
+  const f=$("feed");f.innerHTML="";
+  if(snap.empty)f.append(h("div","empty","এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন!"));
+  snap.forEach(d=>f.append(post(d.id,d.data())));
+ },e=>{$("feed").textContent=fe(e)});
+}
+
+onAuthStateChanged(auth,u=>{
+ me=u;
+ if(unF){unF();unF=null}
+ $("auth").hidden=!!u;$("app").hidden=!u;
+ if(!u)return;
+ const n=u.displayName||u.email;
+ $("meName").textContent=n;$("me").textContent=$("me2").textContent=init(n);
+ listen();
+});
+</script>
+</body>
+</html>
