@@ -1,2 +1,2 @@
 # Barta.u
-My Android messaging app
+My Android social platform app
